@@ -43,22 +43,19 @@ export class NewsDetailComponent implements OnInit {
   }
 
   loadNewsDetail(id: number): void {
-    // Şimdilik getNews ile tek haberi simulate ediyoruz
-    // Backend'te getNewsById endpoint'i olduğunda değiştirilecek
-    this.newsService.getNews(1, 100).subscribe({
-      next: (result) => {
-        const foundNews = result.items.find(item => item.id === id);
-        if (foundNews) {
-          this.news = foundNews;
-          this.updateReadCount(id);
-        } else {
-          this.error = true;
-        }
+    this.loading = true;
+    this.error = false; // Hatayı sıfırla
+
+    // ESKİ KODU SİLDİK, YERİNE BUNU YAZDIK:
+    this.newsService.getNewsById(id).subscribe({
+      next: (data) => {
+        this.news = data; // Backend'den gelen tek haberi al
+        this.updateReadCount(id);
         this.loading = false;
       },
       error: (error) => {
-        console.error('News detail loading error:', error);
-        this.error = true;
+        console.error('Haber detayı yüklenemedi:', error);
+        this.error = true; // Hata varsa ekranda göster
         this.loading = false;
       }
     });
@@ -118,4 +115,17 @@ export class NewsDetailComponent implements OnInit {
       navigator.clipboard.writeText(window.location.href);
     }
   }
+// --- BU FONKSİYONU CLASS'IN EN ALTINA YAPIŞTIR ---
+  getNewsImage(news: any): string {
+    if (news && news.resimYolu && news.resimYolu !== '' && news.resimYolu !== 'null') {
+      return news.resimYolu;
+    }
+    if (!news || !news.id || !news.kategoriId) {
+      return '/images/default.jpg';
+    }
+    // Modüler matematik ile sabit resim seçimi
+    const index = news.id % 5; 
+    return `/images/cat-${news.kategoriId}-${index}.jpg`;
+  }
+
 }

@@ -9,7 +9,7 @@
           <mat-icon>chevron_left</mat-icon>
         </button>
         <mat-card class="featured-card main-featured" *ngIf="featuredNews[currentFeaturedIndex]" (click)="navigateToNews(featuredNews[currentFeaturedIndex])">
-    <div class="card-image" [style.background-image]="'url(' + featuredNews[currentFeaturedIndex].resimYolu + ')'" [ngClass]="slideClass">
+    <div class="card-image" [style.background-image]="'url(' + getNewsImage(featuredNews[currentFeaturedIndex]) + ')'" [ngClass]="slideClass">
             <div class="card-overlay">
               <span class="date">{{ formatDate(featuredNews[currentFeaturedIndex].yayinTarihi) }}</span>
             </div>
@@ -25,7 +25,7 @@
         </button>
          <div class="featured-thumbnails">
            <div class="thumbnail" *ngFor="let news of featuredNews; let i = index" [class.active]="i === currentFeaturedIndex" (click)="currentFeaturedIndex = i">
-             <img [src]="news.resimYolu" [alt]="news.baslik" />
+             <img [src]="getNewsImage(news)" [alt]="news.baslik" />
            </div>
          </div>
       </div>
@@ -38,7 +38,7 @@
       <h2 class="section-title">Son Haberler</h2>
       <div class="latest-grid" *ngIf="!loading">
         <mat-card class="news-card" *ngFor="let news of latestNews" (click)="navigateToNews(news)">
-          <div class="card-image" [style.background-image]="'url(' + news.resimYolu + ')'">
+          <div class="card-image" [style.background-image]="'url(' + getNewsImage(news) + ')'">
             <div class="card-overlay">
               <span class="date">{{ formatDate(news.yayinTarihi) }}</span>
             </div>
@@ -69,7 +69,7 @@
       <div class="most-read-list">
         <mat-card class="most-read-item" *ngFor="let news of mostReadNews; let i = index" (click)="navigateToNews(news)">
           <div class="rank-number">{{ i + 1 }}</div>
-          <div class="most-read-image" [style.background-image]="'url(' + news.resimYolu + ')'"></div>
+          <div class="most-read-image" [style.background-image]="'url(' + getNewsImage(news) + ')'"></div>
           <div class="most-read-content">
             <h4 class="most-read-title">{{ news.baslik }}</h4>
             <p class="most-read-excerpt">{{ truncateText(news.icerik, 80) }}</p>

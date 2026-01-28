@@ -31,12 +31,15 @@
         </button>
 
         <!-- Çıkış Yap Butonu (Masaüstü) -->
-        <div class="nav-actions">
-          <button mat-raised-button color="primary" class="login-btn" (click)="logout()">
-            <mat-icon>logout</mat-icon>
-            Çıkış Yap
-          </button>
-        </div>
+        <button mat-button *ngIf="isAuthenticated" (click)="logout()">
+  <mat-icon>logout</mat-icon>
+  Çıkış Yap
+</button>
+
+<button mat-button *ngIf="!isAuthenticated" routerLink="/login">
+  <mat-icon>login</mat-icon>
+  Giriş Yap
+</button>
 
         <!-- Mobile Navigation -->
         <div class="mobile-menu" [class.active]="mobileMenuOpen">

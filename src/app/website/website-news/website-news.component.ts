@@ -154,19 +154,30 @@ export class WebsiteNewsComponent implements OnInit {
     return Math.min(a, b);
   }
 
-  fetchRssNews(): void {
-    const rssUrl = 'https://www.haberturk.com/rss/kategori/gundem.xml'; // Buraya gerçek RSS adresini yazabilirsin
-    const kategoriId = this.selectedCategory || 1;
+  // --- BU KODU CLASS'IN EN ALTINA YAPIŞTIR ---
 
-    this.newsService.fetchRssNews(rssUrl, kategoriId).subscribe({
+  getNewsImage(news: any): string {
+    // 1. Eğer haberin RSS'ten gelen kendi resmi varsa onu kullan
+    if (news && news.resimYolu && news.resimYolu !== '' && news.resimYolu !== 'null') {
+      return news.resimYolu;
+    }
 
-      next: (response) => {
-        alert('RSS haberleri başarıyla çekildi!');
-        this.loadNews(); // Haberleri güncellemek için
-      },
-      error: (err) => {
-        alert('RSS haberleri çekilemedi!');
-      }
-    });
+    // 2. Haber yoksa veya ID'si yoksa varsayılanı dön
+    if (!news || !news.id || !news.kategoriId) {
+      return '/images/default.jpg';
+    }
+
+    // 3. MODÜLER MATEMATİK İLE RESİM SEÇME
+    // Haberin ID'sini 5'e bölüp kalanı alıyoruz (Sonuç hep 0, 1, 2, 3 veya 4 olur)
+    // Böylece ID: 101 olan haber hep "cat-X-1.jpg" resmini kullanır. Sabit kalır.
+    const index = news.id % 5;
+
+    // Örnek Sonuç: "/images/cat-1-3.jpg"
+    return `/images/cat-${news.kategoriId}-${index}.jpg`;
   }
+
+
+
+  
+
 }

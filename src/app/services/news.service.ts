@@ -1,4 +1,5 @@
 
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -37,8 +38,7 @@ export interface PagedResult<T> {
 export class NewsService {
   private apiUrl = `${environment.apiUrl}/api`;
 
-  constructor(private http: HttpClient) { }
-
+  constructor(private http: HttpClient) {}
 
   getNews(pageNumber: number = 1, pageSize: number = 10, kategoriId?: number, searchTerm?: string): Observable<PagedResult<Haber>> {
     const token = localStorage.getItem('token');
@@ -50,12 +50,15 @@ export class NewsService {
     if (kategoriId && kategoriId !== 0) {
       params += `&kategoriId=${kategoriId}`;
     }
-    if (searchTerm && searchTerm.trim() !== '') {
-      params += `&term=${encodeURIComponent(searchTerm.trim())}`;
-    }
-    console.log(`xxxxxx:${this.apiUrl}${params}`);
 
-    return this.http.get<any>(`${this.apiUrl}/Haberler/search${params}`, { headers }).pipe(
+    // searchTerm varsa /search endpoint'ine git, yoksa /Haberler
+    const endpoint = searchTerm && searchTerm.trim() !== '' 
+      ? `/Haberler/search?term=${encodeURIComponent(searchTerm.trim())}&${params.slice(1)}`
+      : `/Haberler${params}`;
+
+    console.log(`Request URL: ${this.apiUrl}${endpoint}`);
+
+    return this.http.get<any>(`${this.apiUrl}${endpoint}`, { headers }).pipe(
       map((response: any) => {
         const totalPages = Math.ceil(response.totalCount / pageSize);
         return {
@@ -64,107 +67,79 @@ export class NewsService {
             pageNumber: pageNumber,
             pageSize: pageSize,
             totalItems: response.totalCount,
-            totalPages: totalPages
+            totalPages: totalPages,
+            hasPreviousPage: pageNumber > 1,
+            hasNextPage: pageNumber < totalPages
           }
         } as PagedResult<Haber>;
       })
     );
   }
 
+  searchNews(searchTerm: string, pageNumber: number = 1, pageSize: number = 10, kategoriId?: number): Observable<PagedResult<Haber>> {
+    // searchNews sadece searchTerm ile çalışır
+    return this.getNews(pageNumber, pageSize, kategoriId, searchTerm);
+  }
 
-  // Geriye uyumluluk için eski metod (deprecated)
   getAllNews(): Observable<Haber[]> {
     return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/all`);
   }
 
-  // Backend'e arama isteği gönderen metod
-  searchNews(searchTerm: string, pageNumber: number = 1, pageSize: number = 10, kategoriId?: number): Observable<PagedResult<Haber>> {
-    if (!searchTerm || searchTerm.trim() === '') {
-      return this.getNews(pageNumber, pageSize, kategoriId); // Arama terimi boşsa tüm haberleri getir
-    }
-
+//burayı ekledim tüm haberleri versin ; sadece 100 haberi değil diye
+getNewsById(id: number): Observable<Haber> {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token || ''}`
     });
-
-    // Backend'e search isteği gönder - Backend'te "page" parametresi beklendiği için "page" kullan
-    let params = `?term=${encodeURIComponent(searchTerm.trim())}&page=${pageNumber}&pageSize=${pageSize}`;
-
-    // Kategori parametresi varsa ekle
-    if (kategoriId && kategoriId !== 0) {
-      params += `&kategoriId=${kategoriId}`;
-    }
-
-    return this.http.get<any>(`${this.apiUrl}/Haberler/search${params}`, { headers }).pipe(
-      map((response: any) => {
-        // Backend'ten gelen format: { data: [...], totalCount: number }
-        // Frontend'in beklediği format: PagedResult<Haber>
-        const totalPages = Math.ceil(response.totalCount / pageSize);
-
-        return {
-          items: response.data,
-          pagination: {
-            pageNumber: pageNumber,
-            pageSize: pageSize,
-            totalItems: response.totalCount,
-            totalPages: totalPages
-          }
-        } as PagedResult<Haber>;
-      })
-    );
+    return this.http.get<Haber>(`${this.apiUrl}/Haberler/${id}`, { headers });
   }
+
 
   approveNews(id: number): Observable<Haber> {
     return this.http.put<Haber>(`${this.apiUrl}/Haberler/${id}/approve`, {});
   }
 
-//
-
-    fetchRssNews(rssUrl: string, kategoriId: number): Observable<any> {
-          const token = localStorage.getItem('token');
+  fetchRssNews(rssUrl: string, kategoriId: number): Observable<any> {
+    const token = localStorage.getItem('token');
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token || ''}`
     });
 
-        return this.http.post(`${this.apiUrl}/Rss/CekVeKaydet?page=0&pagesize=100`, { feedUrl: rssUrl, kategoriId: kategoriId }, { headers });
-    }
+    return this.http.post(`${this.apiUrl}/Rss/CekVeKaydet?page=0&pagesize=100`, { feedUrl: rssUrl, kategoriId: kategoriId }, { headers });
+  }
 
-    getMostReadNews(): Observable<Haber[]> {
-        return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/most-read`);
-    }
+  getMostReadNews(): Observable<Haber[]> {
+    return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/most-read`);
+  }
 
-    getMostClickedNews(): Observable<Haber[]> {
-        return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/most-clicked`);
-    }
+  getMostClickedNews(): Observable<Haber[]> {
+    return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/most-clicked`);
+  }
 
-    getTop5ReadNews(): Observable<Haber[]> {
-      return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/GetTop5ReadNews`);
-    }
+  getTop5ReadNews(): Observable<Haber[]> {
+    return this.http.get<Haber[]>(`${this.apiUrl}/Haberler/GetTop5ReadNews`);
+  }
 
-    incrementReadCount(id: number): Observable<any> {
-        return this.http.post(`${this.apiUrl}/${id}/Haberler/okundu`, {});
-    }
+  incrementReadCount(id: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/Haberler/okundu`, {});
+  }
 
-    incrementClickCount(id: number): Observable<any> {
-        return this.http.post(`${this.apiUrl}/${id}/Haberler/tiklandi`, {});
-    }
+  incrementClickCount(id: number): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/Haberler/tiklandi`, {});
+  }
 
-    // Haber başlığını URL-friendly slug'a çevir
-    static createSlug(title: string): string {
-        return title
-            .toLowerCase()
-            .replace(/ğ/g, 'g')
-            .replace(/ü/g, 'u')
-            .replace(/ş/g, 's')
-            .replace(/ı/g, 'i')
-            .replace(/ö/g, 'o')
-            .replace(/ç/g, 'c')
-            .replace(/[^a-z0-9\s-]/g, '') // Özel karakterleri kaldır
-            .trim()
-            .replace(/\s+/g, '-') // Boşlukları tire ile değiştir
-            .replace(/-+/g, '-'); // Çoklu tireleri tek tire yap
-    }
+  static createSlug(title: string): string {
+    return title
+      .toLowerCase()
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ş/g, 's')
+      .replace(/ı/g, 'i')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+  }
 }
-
-

@@ -151,4 +151,24 @@ export class HomeComponent implements OnInit {
       BIST: '8.200'
     };
   }
+
+  getNewsImage(news: any): string {
+    // 1. Eğer haberin RSS'ten gelen kendi resmi varsa onu kullan
+    if (news && news.resimYolu && news.resimYolu !== '' && news.resimYolu !== 'null') {
+      return news.resimYolu;
+    }
+
+    // 2. Haber yoksa veya ID'si yoksa varsayılanı dön
+    if (!news || !news.id || !news.kategoriId) {
+      return '/images/default.jpg';
+    }
+
+    // 3. MODÜLER MATEMATİK İLE RESİM SEÇME
+    // Haberin ID'sini 5'e bölüp kalanı alıyoruz (Sonuç hep 0, 1, 2, 3 veya 4 olur)
+    // Böylece ID: 101 olan haber hep "cat-X-1.jpg" resmini kullanır. Sabit kalır.
+    const index = news.id % 5;
+
+    // Örnek Sonuç: "/images/cat-1-3.jpg"
+    return `/images/cat-${news.kategoriId}-${index}.jpg`;
+  }
 }

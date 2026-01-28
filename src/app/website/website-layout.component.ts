@@ -13,13 +13,14 @@ import { AuthService } from '../services/auth.service';
   styleUrls: ['./website-layout.component.css']
 })
 export class WebsiteLayoutComponent {
-  // Döviz, altın, borsa property'leri
+  // Döviz, altın, borsa property'leri (BAŞLANGIÇ DEĞERLERİ)
   exchangeRates = {
-    USD: '42.10',
-    EUR: '47.50',
-    Gold: '4250 TL',
-    BIST: '10.200'
+    USD: '42.50',
+    EUR: '49.13',
+    Gold: '5.680 TL',
+    BIST: '10.906'
   };
+
   currentYear = new Date().getFullYear();
   mobileMenuOpen = false;
 
@@ -45,8 +46,8 @@ export class WebsiteLayoutComponent {
     setInterval(() => this.updateCurrentTime(), 1000);
       this.updateCurrentDate();
       setInterval(() => this.updateCurrentDate(), 60000);
-  this.updateExchangeRates();
-  setInterval(() => this.updateExchangeRates(), 60000);
+ // this.updateExchangeRates();
+ // setInterval(() => this.updateExchangeRates(), 60000);
   }
 
   toggleMobileMenu(): void {
@@ -60,19 +61,16 @@ export class WebsiteLayoutComponent {
   logout() {
     this.authService.logout();
   }
+//Bu, HTML'in authService içindeki o fonksiyona ulaşmasını sağlayacak.
+// authService.tste 125. satırda yazılı olan koda
+  get isAuthenticated(): boolean {
+    return this.authService.isLoggedIn();
+  }
 
   // Saat bilgisini güncelleyen fonksiyon
   updateCurrentTime(): void {
     const now = new Date();
     this.currentTime = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  }
-  // Döviz, altın, borsa verilerini güncelleyen fonksiyon (dummy)
-  updateExchangeRates(): void {
-    // Gerçek API ile entegre edilebilir. Şimdilik dummy random değişim.
-    this.exchangeRates.USD = (42 + Math.random()).toFixed(2);
-    this.exchangeRates.EUR = (47 + Math.random()).toFixed(2);
-    this.exchangeRates.Gold = (4250 + Math.floor(Math.random() * 10)) + ' TL';
-    this.exchangeRates.BIST = (10200 + Math.floor(Math.random() * 50)).toString();
   }
   
     // Tarih bilgisini güncelleyen fonksiyon
